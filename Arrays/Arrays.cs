@@ -199,7 +199,6 @@ namespace IMD
             if (rows < 0) throw new ArgumentOutOfRangeException(nameof(rows));
             if (cols < 0) throw new ArgumentOutOfRangeException(nameof(cols));
 
-
             if (rows * cols != array.Length) return new T[0,0];
             T[,] result = new T[rows,cols];
             int current = 0;
@@ -215,12 +214,13 @@ namespace IMD
 
         public static int[,] ImageSmooth(int[,] matrix, int kernel_size = 3)
         {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+            if (kernel_size < 0) throw new ArgumentOutOfRangeException(nameof(kernel_size));
             if (kernel_size % 2 == 0) throw new ArgumentOutOfRangeException(nameof(kernel_size));
             
             int rows = matrix.GetLength(0), cols = matrix.GetLength(1);
             int[,] result = new int[rows, cols];
             int radius = kernel_size / 2;
-
 
             for (int i = 0; i < rows; ++i)
             {
@@ -238,6 +238,39 @@ namespace IMD
                         }
                     }
                     result[i, j] = sum / count;
+                }
+            }
+            return result;
+        }
+
+        public static T[] DiagonalOrder<T>(T[,] matrix)
+        {
+            int rows = matrix.GetLength(0), cols = matrix.GetLength(1);
+            T[] result = new T[rows * cols];
+            int row = 0, col = 0;
+            for (int i = 0; i < rows * cols; ++i)
+            {
+                result[i] = matrix[row, col];
+
+                if ((row + col) % 2 == 0)
+                {
+                    if (col == cols - 1) ++row;
+                    else if (row == 0) ++col;
+                    else
+                    {
+                        --row;
+                        ++col;
+                    }
+                }
+                else
+                {
+                    if (row == rows - 1) ++col;
+                    else if (col == 0) ++row;
+                    else
+                    {
+                        ++row;
+                        --col;
+                    }
                 }
             }
             return result;
