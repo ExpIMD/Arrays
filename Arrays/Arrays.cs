@@ -1,4 +1,5 @@
-﻿using System.Security;
+﻿using System;
+using System.Security;
 using System.Security.Cryptography;
 
 namespace IMD
@@ -169,6 +170,50 @@ namespace IMD
         {
             return GetSpiralMatrix(rows, rows, start);
         }
+
+        public static T[][] GetReshape<T>(T[,] matrix, int rows, int cols)
+        {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+            if (rows < 0) throw new ArgumentOutOfRangeException(nameof(rows));
+            if (cols < 0) throw new ArgumentOutOfRangeException(nameof(cols));
+
+            if (matrix.Length != rows * cols) return new T[0][];
+
+            T[][] result = new T[rows][];
+            for (int i = 0; i < rows; i++)
+                result[i] = new T[cols];
+
+            for (int i = 0; i < matrix.GetLength(0); ++i)
+            {
+                for (int j = 0; j < matrix.GetLength(1); ++j)
+                {
+                    int index = i * matrix.GetLength(1) + j;
+                    result[index / cols][index % cols] = matrix[i,j];
+                }
+            }
+            return result;
+        }
+        public static T[,] GetReshape<T>(T[] array, int rows, int cols)
+        {
+            if (array == null) throw new ArgumentNullException(nameof(array));
+            if (rows < 0) throw new ArgumentOutOfRangeException(nameof(rows));
+            if (cols < 0) throw new ArgumentOutOfRangeException(nameof(cols));
+
+
+            if (rows * cols != array.Length) return new T[0,0];
+            T[,] result = new T[rows,cols];
+            int current = 0;
+
+            for (int i = 0; i < rows; ++i)
+            {
+                for (int j = 0; j < cols; ++j)
+                    result[i,j] = array[current++];
+            }
+
+            return result;
+        }
+
+        
 
         public static void Swap<T>(ref T first, ref T second)
         {
