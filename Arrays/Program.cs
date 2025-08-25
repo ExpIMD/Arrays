@@ -1,2 +1,18 @@
-﻿// See https://aka.ms/new-console-template for more information
-Console.WriteLine("Hello, World!");
+﻿
+
+namespace Arrays
+{
+    public class Program
+    {
+        public static void Main(string[] args)
+        {
+            Console.WriteLine("Hello, world!");
+
+            int[] arr = { 1, 2, 3 };
+            IMD.Arrays.Println(arr);
+
+            int[,] mrx = { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } };
+            IMD.Arrays.Println(mrx);
+        }
+    }
+}
