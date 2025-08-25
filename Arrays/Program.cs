@@ -6,12 +6,12 @@ namespace Arrays
     {
         public static void Main(string[] args)
         {
-            double[,] a = { { 1, 2, 3 }, { 4, 5, 6 }, { 7, 8, 9 } };
-            double[] b =
-            {
-                1, 2, 3
-            };
-            Console.WriteLine(IMD.Matrix.Rank(a));
+            int[][] arr = new int[3][] {
+                new int[3] { 1, 2, 3 },
+                new int[3] {4, 5, 6 },
+                new int[3] {7, 8 , 1 } };
+
+            IMD.JaggedArray.Println(IMD.JaggedArray.ImageSmooth(arr));
         }
     }
 }

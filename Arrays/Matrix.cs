@@ -1,36 +1,16 @@
-﻿using System;
-using System.Security;
-using System.Security.Cryptography;
-
-namespace IMD
+﻿namespace IMD
 {
-    public class Matrix
+    public static class Matrix
     {
-        const double EPSILON = 1e-12;
-
-
         // PRINTING METHODS
-        public static void Print<T>(T[] one_dimenshion_array, string separator = " ")
-        {
-            if (separator == null)
-                throw new ArgumentNullException(nameof(separator));
-
-            foreach(var x in one_dimenshion_array) 
-                Console.Write(x + separator);
-        }
-        public static void Println<T>(T[] one_dimenshion_array, string separator = " ")
-        {
-            Print(one_dimenshion_array, separator);
-            Console.WriteLine();
-        }
         public static void Print<T>(T[,] matrix, string separator = " ")
         {
             if (separator == null)
                 throw new ArgumentNullException(nameof(separator));
 
-            for(int i = 0; i < matrix.GetLength(0); ++i)
+            for (int i = 0; i < matrix.GetLength(0); ++i)
             {
-                for(int j = 0; j < matrix.GetLength(1); ++j)
+                for (int j = 0; j < matrix.GetLength(1); ++j)
                     Console.Write(matrix[i, j] + separator);
                 if (i < matrix.GetLength(0) - 1) Console.WriteLine();
             }
@@ -40,25 +20,8 @@ namespace IMD
             Print(two_dimenshion_array, separator);
             Console.WriteLine();
         }
-        public static void Print<T>(T[][] jagged_array, string separator = " ")
-        {
-            if (separator == null)
-                throw new ArgumentNullException(nameof(separator));
 
-            for (int i = 0; i < jagged_array.Length; ++i)
-            {
-                for (int j = 0; j < jagged_array[i].Length; ++j)
-                    Console.Write(jagged_array[i][j] + separator);
-                if (i < jagged_array.Length - 1) Console.WriteLine();
-            }
-        }
-        public static void Println<T>(T[][] jagged_array, string separator = " ")
-        {
-            Print(jagged_array, separator);
-            Console.WriteLine();
-        }
-
-        // TRANSPOSE AND ROTATE METHODS
+        // HELPER METHODS
 
         public static void SetTranspose<T>(T[,] matrix)
         {
@@ -67,7 +30,7 @@ namespace IMD
 
             for (int i = 0; i < matrix.GetLength(0); ++i)
                 for (int j = 0; j < matrix.GetLength(1) / 2; ++j)
-                    Swap(ref matrix[i, j], ref matrix[j, i]);
+                    IMD.HelperMethods.Swap(ref matrix[i, j], ref matrix[j, i]);
         }
         public static T[,] GetTranspose<T>(T[,] matrix)
         {
@@ -91,7 +54,7 @@ namespace IMD
 
             for (int i = 0; i < matrix.GetLength(0); ++i)
                 for (int j = 0; j < matrix.GetLength(1) / 2; ++j)
-                    Swap(ref matrix[i, j], ref matrix[i, matrix.GetLength(1) - j - 1]);
+                    IMD.HelperMethods.Swap(ref matrix[i, j], ref matrix[i, matrix.GetLength(1) - j - 1]);
         }
 
         public static T[,] GetRotate<T>(T[,] matrix)
@@ -102,7 +65,7 @@ namespace IMD
 
             for (int i = 0; i < result.GetLength(0); ++i)
                 for (int j = 0; j < result.GetLength(1) / 2; ++j)
-                    Swap(ref result[i, j], ref result[i, result.GetLength(1) - j - 1]);
+                    IMD.HelperMethods.Swap(ref result[i, j], ref result[i, result.GetLength(1) - j - 1]);
 
             return result;
         }
@@ -191,7 +154,7 @@ namespace IMD
                 for (int j = 0; j < matrix.GetLength(1); ++j)
                 {
                     int index = i * matrix.GetLength(1) + j;
-                    result[index / cols][index % cols] = matrix[i,j];
+                    result[index / cols][index % cols] = matrix[i, j];
                 }
             }
             return result;
@@ -202,14 +165,14 @@ namespace IMD
             if (rows < 0) throw new ArgumentOutOfRangeException(nameof(rows));
             if (cols < 0) throw new ArgumentOutOfRangeException(nameof(cols));
 
-            if (rows * cols != array.Length) return new T[0,0];
-            T[,] result = new T[rows,cols];
+            if (rows * cols != array.Length) return new T[0, 0];
+            T[,] result = new T[rows, cols];
             int current = 0;
 
             for (int i = 0; i < rows; ++i)
             {
                 for (int j = 0; j < cols; ++j)
-                    result[i,j] = array[current++];
+                    result[i, j] = array[current++];
             }
 
             return result;
@@ -220,7 +183,7 @@ namespace IMD
             if (matrix == null) throw new ArgumentNullException(nameof(matrix));
             if (kernel_size < 0) throw new ArgumentOutOfRangeException(nameof(kernel_size));
             if (kernel_size % 2 == 0) throw new ArgumentOutOfRangeException(nameof(kernel_size));
-            
+
             int rows = matrix.GetLength(0), cols = matrix.GetLength(1);
             int[,] result = new int[rows, cols];
             int radius = kernel_size / 2;
@@ -322,6 +285,8 @@ namespace IMD
             return result;
         }
 
+        // MATH METHODS
+
         public static void SetValues(int[,] matrix, int value)
         {
             if (matrix == null) throw new ArgumentNullException(nameof(matrix));
@@ -335,7 +300,7 @@ namespace IMD
 
             for (int j = 0; j < cols; ++j)
             {
-                if (matrix[0,j] == value)
+                if (matrix[0, j] == value)
                 {
                     firstRowHasValue = true;
                     break;
@@ -344,7 +309,7 @@ namespace IMD
 
             for (int i = 0; i < rows; ++i)
             {
-                if (matrix[i,0] == value)
+                if (matrix[i, 0] == value)
                 {
                     firstColHasValue = true;
                     break;
@@ -365,16 +330,16 @@ namespace IMD
 
             for (int i = 1; i < rows; ++i)
                 for (int j = 1; j < cols; ++j)
-                    if (matrix[i,0] == value || matrix[0,j] == value)
-                        matrix[i,j] = value;
+                    if (matrix[i, 0] == value || matrix[0, j] == value)
+                        matrix[i, j] = value;
 
             if (firstRowHasValue)
                 for (int j = 0; j < cols; ++j)
-                    matrix[0,j] = value;
+                    matrix[0, j] = value;
 
             if (firstColHasValue)
                 for (int i = 0; i < rows; i++)
-                    matrix[i,0] = value;
+                    matrix[i, 0] = value;
         }
 
         public static void SetZeroes(int[,] matrix)
@@ -410,7 +375,7 @@ namespace IMD
             return result;
         }
 
-        public static double Determinant<T>(T[,] matrix) 
+        public static double Determinant<T>(T[,] matrix)
         {
             if (matrix == null) throw new ArgumentNullException(nameof(matrix));
 
@@ -543,7 +508,7 @@ namespace IMD
             {
                 for (int col = 0; col < cols; ++col)
                 {
-                    if (Math.Abs(tempMatrix[row, col]) < EPSILON) continue;
+                    if (Math.Abs(tempMatrix[row, col]) < IMD.Constants.EPSILON) continue;
 
                     ++result;
                     double pivot = tempMatrix[row, col];
@@ -584,17 +549,45 @@ namespace IMD
             double rankAugmented = Rank(augmentedMatrix);
             return rankA == rankAugmented;
         }
-
-
-        public static bool IsZero<T>(T value)
+        public static bool BinaryExist<T>(T[,] matrix, T target) where T : IComparable<T>
         {
-            return Math.Abs(Convert.ToDouble(value)) < EPSILON;
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+
+            if (rows == 0 || cols == 0)
+                return false;
+
+            int left = 0;
+            int right = rows * cols - 1;
+
+            while (left <= right)
+            {
+                int middle = left + (right - left) / 2;
+                T middle_value = matrix[middle / cols, middle % cols];
+
+                if (middle_value.Equals(target))
+                    return true;
+                else if (middle_value.CompareTo(target) < 0)
+                    left = middle + 1;
+                else
+                    right = middle - 1;
+            }
+
+            return false;
         }
-        public static void Swap<T>(ref T first, ref T second)
+        public static bool IsToeplitzMatrix<T>(T[,] matrix)
         {
-            var temp = first;
-            first = second;
-            second = temp;
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+
+            for (int i = 1; i < rows; ++i)
+                for (int j = 1; j < cols; ++j)
+                    if (!matrix[i, j].Equals(matrix[i - 1, j - 1])) return false;
+            return true;
         }
     }
 }
