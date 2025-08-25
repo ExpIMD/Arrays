@@ -17,15 +17,11 @@ namespace Arrays
 
             Console.WriteLine("MATRIX:");
 
-            int[,] mrx = { { 1, 2, 3, 4 }, { 4, 5, 6, 7 }, { 7, 8, 9, 10 } };
+            int[,] mrx = { { 1, 2, 3, 4 }, { 5, 6, 7, 8 }, { 9, 10, 11, 12 } };
 
             IMD.Arrays.Println(mrx);
 
-            Console.WriteLine();
-
-            IMD.Arrays.Println(IMD.Arrays.GetReshape(mrx, 6, 2));
-
-            IMD.Arrays.Println(IMD.Arrays.GetSpiralMatrix(3, 4));
+            IMD.Arrays.Println(IMD.Arrays.ImageSmooth(mrx));
 
             Console.WriteLine("JAGGED ARRAY:");
 

@@ -213,7 +213,35 @@ namespace IMD
             return result;
         }
 
-        
+        public static int[,] ImageSmooth(int[,] matrix, int kernel_size = 3)
+        {
+            if (kernel_size % 2 == 0) throw new ArgumentOutOfRangeException(nameof(kernel_size));
+            
+            int rows = matrix.GetLength(0), cols = matrix.GetLength(1);
+            int[,] result = new int[rows, cols];
+            int radius = kernel_size / 2;
+
+
+            for (int i = 0; i < rows; ++i)
+            {
+                for (int j = 0; j < cols; ++j)
+                {
+                    int sum = 0, count = 0;
+                    for (int di = -radius; di <= radius; ++di)
+                    {
+                        for (int dj = -radius; dj <= radius; ++dj)
+                        {
+                            int ni = i + di, nj = j + dj;
+                            if (ni < 0 || nj < 0 || nj >= cols || ni >= rows) continue;
+                            sum += matrix[ni, nj];
+                            ++count;
+                        }
+                    }
+                    result[i, j] = sum / count;
+                }
+            }
+            return result;
+        }
 
         public static void Swap<T>(ref T first, ref T second)
         {
