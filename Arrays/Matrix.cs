@@ -4,7 +4,7 @@ using System.Security.Cryptography;
 
 namespace IMD
 {
-    public class Arrays
+    public class Matrix
     {
         // PRINTING METHODS
         public static void Print<T>(T[] one_dimenshion_array, string separator = " ")
@@ -233,6 +233,7 @@ namespace IMD
                         {
                             int ni = i + di, nj = j + dj;
                             if (ni < 0 || nj < 0 || nj >= cols || ni >= rows) continue;
+
                             sum += matrix[ni, nj];
                             ++count;
                         }
@@ -243,11 +244,14 @@ namespace IMD
             return result;
         }
 
-        public static T[] DiagonalOrder<T>(T[,] matrix)
+        public static T[] DiagonalOrderWithAlternation<T>(T[,] matrix)
         {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
             int rows = matrix.GetLength(0), cols = matrix.GetLength(1);
             T[] result = new T[rows * cols];
             int row = 0, col = 0;
+
             for (int i = 0; i < rows * cols; ++i)
             {
                 result[i] = matrix[row, col];
@@ -275,6 +279,98 @@ namespace IMD
             }
             return result;
         }
+
+        public static T[] DiagonalOrderBottomUp<T>(T[,] matrix)
+        {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
+            int rows = matrix.GetLength(0), cols = matrix.GetLength(1);
+            T[] result = new T[rows * cols];
+            int index = 0;
+
+            for (int d = 0; d < rows + cols - 1; ++d)
+            {
+                int row = Math.Min(d, rows - 1);
+                int col = d - row;
+
+                while (row >= 0 && col < cols)
+                    result[index++] = matrix[row--, col++];
+            }
+
+            return result;
+        }
+        public static T[] DiagonalOrderTopDown<T>(T[,] matrix)
+        {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
+            int rows = matrix.GetLength(0), cols = matrix.GetLength(1);
+            T[] result = new T[rows * cols];
+            int index = 0;
+
+            for (int d = 0; d < rows + cols - 1; ++d)
+            {
+                int col = Math.Min(d, cols - 1);
+                int row = d - col;
+
+                while (row < rows && col >= 0)
+                    result[index++] = matrix[row++, col--];
+            }
+
+            return result;
+        }
+
+        public static void SetValues(int[,] matrix, int value)
+        {
+            if (matrix.Length == 0) return;
+
+            int rows = matrix.GetLength(0);
+            int cols = matrix.GetLength(1);
+            bool firstRowHasValue = false;
+            bool firstColHasValue = false;
+
+            for (int j = 0; j < cols; ++j)
+            {
+                if (matrix[0,j] == value)
+                {
+                    firstRowHasValue = true;
+                    break;
+                }
+            }
+
+            for (int i = 0; i < rows; ++i)
+            {
+                if (matrix[i,0] == value)
+                {
+                    firstColHasValue = true;
+                    break;
+                }
+            }
+
+            for (int i = 1; i < rows; ++i)
+                for (int j = 1; j < cols; ++j)
+                    if (matrix[i,j] == value)
+                        matrix[i,0] = value;
+                        matrix[0,j] = value;
+
+            for (int i = 1; i < rows; ++i)
+                for (int j = 1; j < cols; ++j)
+                    if (matrix[i,0] == value || matrix[0,j] == value)
+                        matrix[i,j] = value;
+
+            if (firstRowHasValue)
+                for (int j = 0; j < cols; ++j)
+                    matrix[0,j] = value;
+
+            if (firstColHasValue)
+                for (int i = 0; i < rows; i++)
+                    matrix[i,0] = value;
+        }
+
+        public static void SetZeroes(int[,] matrix)
+        {
+            SetValues(matrix, 0);
+        }
+
 
         public static void Swap<T>(ref T first, ref T second)
         {
