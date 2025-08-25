@@ -4,6 +4,7 @@ namespace IMD
 {
     public class Arrays
     {
+        // PRINTING METHODS
         public static void Print<T>(T[] one_dimenshion_array, string separator = " ")
         {
             if (separator == null)
@@ -52,8 +53,9 @@ namespace IMD
             Console.WriteLine();
         }
 
+        // TRANSPOSE AND ROTATE METHODS
 
-        public static void Transpose<T>(T[,] matrix)
+        public static void SetTranspose<T>(T[,] matrix)
         {
             if (matrix == null) throw new ArgumentNullException(nameof(matrix));
             if (matrix.GetLength(0) != matrix.GetLength(1)) throw new ArgumentException("Matrix isn't square");
@@ -64,11 +66,38 @@ namespace IMD
         }
         public static T[,] GetTranspose<T>(T[,] matrix)
         {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
             T[,] result = new T[matrix.GetLength(1), matrix.GetLength(0)];
 
             for (int i = 0; i < matrix.GetLength(0); ++i)
                 for (int j = 0; j < matrix.GetLength(1); ++j)
                     result[j, i] = matrix[i, j];
+
+            return result;
+        }
+
+        public static void SetRotate<T>(T[,] matrix)
+        {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+            if (matrix.GetLength(0) != matrix.GetLength(1)) throw new ArgumentException("Matrix isn't square");
+
+            SetTranspose(matrix);
+
+            for (int i = 0; i < matrix.GetLength(0); ++i)
+                for (int j = 0; j < matrix.GetLength(1) / 2; ++j)
+                    Swap(ref matrix[i, j], ref matrix[i, matrix.GetLength(1) - j - 1]);
+        }
+
+        public static T[,] GetRotate<T>(T[,] matrix)
+        {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
+            T[,] result = GetTranspose(matrix);
+
+            for (int i = 0; i < result.GetLength(0); ++i)
+                for (int j = 0; j < result.GetLength(1) / 2; ++j)
+                    Swap(ref result[i, j], ref result[i, result.GetLength(1) - j - 1]);
 
             return result;
         }
