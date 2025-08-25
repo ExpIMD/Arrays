@@ -1,4 +1,5 @@
-﻿using System.Security.Cryptography;
+﻿using System.Security;
+using System.Security.Cryptography;
 
 namespace IMD
 {
@@ -100,6 +101,73 @@ namespace IMD
                     Swap(ref result[i, j], ref result[i, result.GetLength(1) - j - 1]);
 
             return result;
+        }
+
+        public static T[] GetSpiralOrder<T>(T[,] matrix)
+        {
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+
+            T[] result = new T[matrix.Length];
+            int current = 0;
+            int i_start = 0, j_start = 0, i_end = matrix.GetLength(0) - 1, j_end = matrix.GetLength(1) - 1;
+
+            while (i_start <= i_end && j_start <= j_end)
+            {
+                for (int k = j_start; k <= j_end; ++k, ++current)
+                    result[current] = matrix[i_start, k];
+                ++i_start;
+
+                for (int k = i_start; k <= i_end; ++k, ++current)
+                    result[current] = matrix[k, j_end];
+                --j_end;
+
+                if (!(i_start <= i_end && j_start <= j_end)) break;
+
+                for (int k = j_end; k >= j_start; --k, ++current)
+                    result[current] = matrix[i_end, k];
+                --i_end;
+
+                for (int k = i_end; k >= i_start; --k, ++current)
+                    result[current] = matrix[k, j_start];
+                ++j_start;
+            }
+            return result;
+        }
+        public static int[,] GetSpiralMatrix(int rows, int cols, int start = 0)
+        {
+            if (rows < 0) throw new ArgumentOutOfRangeException(nameof(rows));
+            if (cols < 0) throw new ArgumentOutOfRangeException(nameof(cols));
+
+            int[,] result = new int[rows, cols];
+            int current = start;
+            int i_start = 0, j_start = 0, i_end = rows - 1, j_end = cols - 1;
+
+            while (i_start <= i_end && j_start <= j_end)
+            {
+                for (int k = j_start; k <= j_end; ++k, ++current)
+                    result[i_start, k] = current;
+                ++i_start;
+
+                for (int k = i_start; k <= i_end; ++k, ++current)
+                    result[k, j_end] = current;
+                --j_end;
+
+                if (!(i_start <= i_end && j_start <= j_end)) break;
+
+                for (int k = j_end; k >= j_start; --k, ++current)
+                    result[i_end, k] = current;
+                --i_end;
+
+                for (int k = i_end; k >= i_start; --k, ++current)
+                    result[k, j_start] = current;
+                ++j_start;
+            }
+            return result;
+        }
+
+        public static int[,] GetSpiralSquareMatrix(int rows, int start = 0)
+        {
+            return GetSpiralMatrix(rows, rows, start);
         }
 
         public static void Swap<T>(ref T first, ref T second)
