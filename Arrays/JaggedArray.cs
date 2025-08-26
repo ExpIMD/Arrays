@@ -607,7 +607,7 @@
 
             while (left <= right)
             {
-                int middle= left + (right - left) / 2;
+                int middle = left + (right - left) / 2;
                 T middle_value = matrix[middle / cols][middle % cols];
 
                 if (middle_value.Equals(target))
@@ -633,5 +633,28 @@
 
             return true;
         }
+        public static int[][] MergeIntervals(int[][] array)
+        {
+            if (array == null) throw new ArgumentNullException(nameof(array));
+
+            System.Array.Sort(array, (a, b) => a[0].CompareTo(b[0]));
+            List<int[]> temp = new List<int[]>();
+            int[] previous = array[0];
+
+            for (int i = 1; i < array.Length; ++i)
+            {
+                if (array[i][0] <= previous[1]) previous[1] = Math.Max(previous[1], array[i][1]);
+                else
+                {
+                    temp.Add(previous);
+                    previous = array[i];
+                }
+            }
+
+            temp.Add(previous);
+            return temp.ToArray();
+        }
+
+        
     }
 }

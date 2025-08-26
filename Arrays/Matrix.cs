@@ -5,8 +5,8 @@
         // PRINTING METHODS
         public static void Print<T>(T[,] matrix, string separator = " ")
         {
-            if (separator == null)
-                throw new ArgumentNullException(nameof(separator));
+            if (matrix == null) throw new ArgumentNullException(nameof(matrix));
+            if (separator == null) throw new ArgumentNullException(nameof(separator));
 
             for (int i = 0; i < matrix.GetLength(0); ++i)
             {
@@ -15,9 +15,9 @@
                 if (i < matrix.GetLength(0) - 1) Console.WriteLine();
             }
         }
-        public static void Println<T>(T[,] two_dimenshion_array, string separator = " ")
+        public static void Println<T>(T[,] matrix, string separator = " ")
         {
-            Print(two_dimenshion_array, separator);
+            Print(matrix, separator);
             Console.WriteLine();
         }
 

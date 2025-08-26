@@ -1,6 +1,4 @@
-﻿using System.Security.Cryptography;
-
-namespace IMD
+﻿namespace IMD
 {
     public class Array
     {
@@ -116,6 +114,218 @@ namespace IMD
 
             return result;
         }
+
+        public static int FirstMissingPositive(int[] array)
+        {
+            if (array == null) throw new ArgumentNullException(nameof(array));
+
+            int N = array.Length;
+
+            for (int i = 0; i < N; i++) // Rearrange the numbers to the correct position in the array
+                while (array[i] > 0 && array[i] <= N && array[array[i] - 1] != array[i])
+                    IMD.HelperMethods.Swap(ref array[i], ref array[array[i] - 1]);
+
+            for (int i = 0; i < N; i++)
+                if (array[i] != i + 1)
+                    return i + 1;
+
+            return N + 1;
+        }
+
+        private static Dictionary<char, string> phoneDigits = new Dictionary<char, string>(){
+            { '2', "abc" },
+            { '3', "def" },
+            { '4', "ghi" },
+            { '5', "jkl" },
+            { '6', "mno" },
+            { '7', "pqrs" },
+            { '8', "tuv" },
+            { '9', "wxyz" }
+        };
+
+        public static IList<string> PhoneLetterCombination(string digits)
+        {
+            if (string.IsNullOrEmpty(digits)) throw new ArgumentNullException(nameof(digits));
+
+            List<string> result = new List<string>();
+
+            Queue<string> queue = new Queue<string>();
+            queue.Enqueue("");
+
+            foreach (char digit in digits)
+            {
+                if (!phoneDigits.ContainsKey(digit)) continue;
+
+                int currentSize = queue.Count;
+                string letters = phoneDigits[digit];
+
+                for (int i = 0; i < currentSize; ++i)
+                {
+                    string currentCombination = queue.Dequeue();
+
+                    foreach (char letter in letters)
+                        queue.Enqueue(currentCombination + letter);
+                }
+            }
+
+            result.AddRange(queue);
+            return result;
+        }
+
+        public static IList<IList<string>> GroupAnagrams(string[] array)
+        {
+            if (array == null) throw new ArgumentNullException(nameof(array));
+
+            Dictionary<string, IList<string>> dict = new Dictionary<string, IList<string>>();
+
+            foreach (var str in array)
+            {
+                char[] chars = str.ToCharArray();
+                System.Array.Sort(chars);
+                string key = new string(chars);
+
+                if (!dict.ContainsKey(key)) dict[key] = new List<string>();
+                dict[key].Add(str);
+            }
+
+            return new List<IList<string>>(dict.Values);
+
+        }
+
+        public static int FindDuplicate(int[] array) // Floyd's algorithm
+        {
+            if (array == null) throw new ArgumentNullException(nameof(array));
+
+            int slow = array[0];
+            int fast = array[0];
+
+            do
+            {
+                slow = array[slow];
+                fast = array[array[fast]];
+            } while (slow != fast);
+
+            slow = array[0];
+            while (slow != fast)
+            {
+                slow = array[slow];
+                fast = array[fast];
+            }
+
+            return slow;
+        }
+
+        public static int MaxCount(int[] banned, int n, int maxSum)
+        {
+            var bannedArray = new bool[n + 1];
+            foreach (var bannedValue in banned)
+            {
+                if (bannedValue > n) continue;
+                bannedArray[bannedValue] = true;
+            }
+            var i = 1;
+            var sum = 0;
+            var count = 0;
+            while (i <= n)
+            {
+                if (sum + i > maxSum) break;
+
+                if (bannedArray[i])
+                {
+                    i++;
+                    continue;
+                }
+
+                sum += i;
+                ++count;
+                ++i;
+            }
+
+            return count;
+        }
+
+        public static IList<IList<string>> SolveNQueens(int n)
+        {
+            var solutions = new List<IList<string>>();
+            var board = new char[n][];
+
+            for (int i = 0; i < n; i++)
+            {
+                board[i] = new char[n];
+                for (int j = 0; j < n; j++)
+                    board[i][j] = '.';
+            }
+
+            PlaceQueens(solutions, board, 0, n);
+            return solutions;
+
+            void PlaceQueens(IList<IList<string>> solutions, char[][] board, int row, int n)
+            {
+                if (row == n)
+                {
+                    var solution = new List<string>();
+                    foreach (var r in board)
+                        solution.Add(new string(r));
+                    solutions.Add(solution);
+                    return;
+                }
+
+                for (int col = 0; col < n; col++)
+                {
+                    if (IsSafe(board, row, col, n))
+                    {
+                        board[row][col] = 'Q';
+                        PlaceQueens(solutions, board, row + 1, n);
+                        board[row][col] = '.';
+                    }
+                }
+            }
+
+            bool IsSafe(char[][] board, int row, int col, int n)
+            {
+                for (int i = 0; i < row; i++)
+                    if (board[i][col] == 'Q') return false;
+
+                for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--)
+                    if (board[i][j] == 'Q') return false;
+
+                for (int i = row - 1, j = col + 1; i >= 0 && j < n; i--, j++)
+                    if (board[i][j] == 'Q') return false;
+
+                return true;
+            }
+        }
+
+        public static int TotalNQueens(int n)
+        {
+            return PlaceQueens(0, new bool[n], new bool[2 * n], new bool[2 * n]);
+
+            int PlaceQueens(int row, bool[] cols, bool[] diag1, bool[] diag2)
+            {
+                if (row == cols.Length) return 1;
+
+                int count = 0;
+                for (int col = 0; col < cols.Length; col++)
+                {
+                    if (!cols[col] && !diag1[row - col + cols.Length] && !diag2[row + col])
+                    {
+                        cols[col] = true;
+                        diag1[row - col + cols.Length] = true;
+                        diag2[row + col] = true;
+
+                        count += PlaceQueens(row + 1, cols, diag1, diag2);
+
+                        cols[col] = false;
+                        diag1[row - col + cols.Length] = false;
+                        diag2[row + col] = false;
+                    }
+                }
+
+                return count;
+            }
+        }
+
+
 
     }
 }

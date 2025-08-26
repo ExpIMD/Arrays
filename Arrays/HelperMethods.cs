@@ -1,13 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace IMD
+﻿namespace IMD
 {
     public static class HelperMethods
     {
+        public static void Print<T>(T value, string separator = " ")
+        {
+            Console.Write(value + separator);
+        }
+        public static void Println<T>(T value, string separator = " ")
+        {
+            Console.WriteLine(value + separator);
+        }
         public static bool IsZero<T>(T value)
         {
             return Math.Abs(Convert.ToDouble(value)) < IMD.Constants.EPSILON;
