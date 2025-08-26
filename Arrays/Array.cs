@@ -132,16 +132,7 @@
             return N + 1;
         }
 
-        private static Dictionary<char, string> phoneDigits = new Dictionary<char, string>(){
-            { '2', "abc" },
-            { '3', "def" },
-            { '4', "ghi" },
-            { '5', "jkl" },
-            { '6', "mno" },
-            { '7', "pqrs" },
-            { '8', "tuv" },
-            { '9', "wxyz" }
-        };
+        
 
         public static IList<string> PhoneLetterCombination(string digits)
         {
@@ -154,10 +145,10 @@
 
             foreach (char digit in digits)
             {
-                if (!phoneDigits.ContainsKey(digit)) continue;
+                if (!IMD.Constants.PHONE_DIGITS.ContainsKey(digit)) continue;
 
                 int currentSize = queue.Count;
-                string letters = phoneDigits[digit];
+                string letters = IMD.Constants.PHONE_DIGITS[digit];
 
                 for (int i = 0; i < currentSize; ++i)
                 {
