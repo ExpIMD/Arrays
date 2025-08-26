@@ -1,7 +1,16 @@
-﻿namespace IMD
+﻿using System.Text;
+
+namespace IMD
 {
     public static class Matrix
     {
+        public static readonly int[,] directions = new int[,] {
+            { 0, 1 },
+            { 1, 0 },
+            { 0, -1 },
+            { -1, 0 }};
+
+
         // PRINTING METHODS
         public static void Print<T>(T[,] matrix, string separator = " ")
         {
@@ -549,7 +558,7 @@
             double rankAugmented = Rank(augmentedMatrix);
             return rankA == rankAugmented;
         }
-        public static bool BinaryExist<T>(T[,] matrix, T target) where T : IComparable<T>
+        public static bool BinaryExistI<T>(T[,] matrix, T target) where T : IComparable<T>
         {
             if (matrix == null) throw new ArgumentNullException(nameof(matrix));
 
@@ -577,6 +586,27 @@
 
             return false;
         }
+        public static bool BinaryExistII<T>(T[,] matrix, T target) where T : IComparable<T>
+        {
+            int N = matrix.GetLength(0);
+            int M = matrix.GetLength(1);
+            int row = 0;
+            int col = M - 1;
+
+            while (row < N && col >= 0)
+            {
+                int comparison = matrix[row, col].CompareTo(target);
+
+                if (comparison == 0)
+                    return true;
+                else if (comparison > 0)
+                    --col;
+                else
+                    ++row;
+            }
+            return false;
+        }
+
         public static bool IsToeplitzMatrix<T>(T[,] matrix)
         {
             if (matrix == null) throw new ArgumentNullException(nameof(matrix));
@@ -588,6 +618,218 @@
                 for (int j = 1; j < cols; ++j)
                     if (!matrix[i, j].Equals(matrix[i - 1, j - 1])) return false;
             return true;
+        }
+
+        public static T[,] FloodFill<T>(T[,] image, int sr, int sc, T color)
+        {
+            T originalColor = image[sr, sc];
+
+            if (EqualityComparer<T>.Default.Equals(originalColor, color))
+                return image;
+
+            int rows = image.GetLength(0);
+            int cols = image.GetLength(1);
+
+            Queue<(int, int)> queue = new Queue<(int, int)>();
+            queue.Enqueue((sr, sc));
+
+            while (queue.Count > 0)
+            {
+                var (row, col) = queue.Dequeue();
+                image[row, col] = color;
+
+                foreach (var t in directions)
+                {
+                    int newRow = row + t;
+                    int newCol = col + t;
+
+                    if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols &&
+                        EqualityComparer<T>.Default.Equals(image[newRow, newCol], originalColor))
+                    {
+                        queue.Enqueue((newRow, newCol));
+                    }
+                }
+            }
+
+            return image;
+        }
+
+        public static int SlidingPuzzle(int[,] board)
+        {
+            int rows = board.GetLength(0);
+            int cols = board.GetLength(1);
+
+            int startZeroPos = -1;
+            StringBuilder startState = new StringBuilder();
+            for (int i = 0; i < rows; i++)
+            {
+                for (int j = 0; j < cols; j++)
+                {
+                    startState.Append(board[i, j]);
+                    if (board[i, j] == 0)
+                        startZeroPos = i * cols + j;
+                }
+            }
+
+            StringBuilder targetState = new StringBuilder();
+            for (int i = 0; i < rows * cols - 1; i++)
+                targetState.Append(i + 1);
+            targetState.Append('0');
+
+            if (startState.ToString() == targetState.ToString())
+                return 0;
+
+            Queue<(string state, int zeroPos, int moves)> queue = new Queue<(string, int, int)>();
+            HashSet<string> visited = new HashSet<string>();
+
+            queue.Enqueue((startState.ToString(), startZeroPos, 0));
+            visited.Add(startState.ToString());
+
+
+            while (queue.Count > 0)
+            {
+                var (currentState, zeroPos, moves) = queue.Dequeue();
+
+                int zeroRow = zeroPos / cols;
+                int zeroCol = zeroPos % cols;
+
+                foreach (var t in directions)
+                {
+                    int newRow = zeroRow + t;
+                    int newCol = zeroCol + t;
+
+                    if (newRow >= 0 && newRow < rows && newCol >= 0 && newCol < cols)
+                    {
+                        int newZeroPos = newRow * cols + newCol;
+
+                        char[] newStateChars = currentState.ToCharArray();
+                        char temp = newStateChars[zeroPos];
+                        newStateChars[zeroPos] = newStateChars[newZeroPos];
+                        newStateChars[newZeroPos] = temp;
+
+                        string newState = new string(newStateChars);
+
+                        if (newState == targetState.ToString())
+                            return moves + 1;
+
+                        if (!visited.Contains(newState))
+                        {
+                            visited.Add(newState);
+                            queue.Enqueue((newState, newZeroPos, moves + 1));
+                        }
+                    }
+                }
+            }
+
+            return -1;
+        }
+        public static int CalculateMinimumHPWithoutDiagonal(int[,] dungeon)
+        {
+            int m = dungeon.GetLength(0);
+            int n = dungeon.GetLength(1);
+
+            int[,] dp = new int[m, n];
+
+            dp[m - 1, n - 1] = Math.Max(1, 1 - dungeon[m - 1, n - 1]);
+
+            for (int j = n - 2; j >= 0; j--)
+                dp[m - 1, j] = Math.Max(1, dp[m - 1, j + 1] - dungeon[m - 1, j]);
+
+            for (int i = m - 2; i >= 0; i--)
+                dp[i, n - 1] = Math.Max(1, dp[i + 1, n - 1] - dungeon[i, n - 1]);
+
+            for (int i = m - 2; i >= 0; i--)
+            {
+                for (int j = n - 2; j >= 0; j--)
+                {
+                    int minHealth = Math.Min(dp[i + 1, j], dp[i, j + 1]);
+                    dp[i, j] = Math.Max(1, minHealth - dungeon[i, j]);
+                }
+            }
+
+            return dp[0, 0];
+        }
+
+        public static int CalculateMinimumHPWithDiagonal(int[,] dungeon)
+        {
+            int m = dungeon.GetLength(0);
+            int n = dungeon.GetLength(1);
+
+            int[,] dp = new int[m, n];
+
+            dp[m - 1, n - 1] = Math.Max(1, 1 - dungeon[m - 1, n - 1]);
+
+            for (int j = n - 2; j >= 0; j--)
+                dp[m - 1, j] = Math.Max(1, dp[m - 1, j + 1] - dungeon[m - 1, j]);
+
+            for (int i = m - 2; i >= 0; i--)
+                dp[i, n - 1] = Math.Max(1, dp[i + 1, n - 1] - dungeon[i, n - 1]);
+
+            for (int i = m - 2; i >= 0; i--)
+            {
+                for (int j = n - 2; j >= 0; j--)
+                {
+                    int minHealth = Math.Min(Math.Min(dp[i + 1, j], dp[i, j + 1]), dp[i + 1, j + 1]);
+                    dp[i, j] = Math.Max(1, minHealth - dungeon[i, j]);
+                }
+            }
+
+            return dp[0, 0];
+        }
+
+        public static int MinPathCost(int[,] grid, int[,] moveCost)
+        {
+            int m = grid.GetLength(0);
+            int n = grid.GetLength(1);
+
+            int[] dp = new int[n];
+            for (int j = 0; j < n; j++)
+                dp[j] = grid[0, j];
+
+            for (int i = 1; i < m; i++)
+            {
+                int[] newDp = new int[n];
+
+                for (int j = 0; j < n; j++)
+                {
+                    newDp[j] = int.MaxValue;
+                    for (int k = 0; k < n; k++)
+                        newDp[j] = Math.Min(newDp[j], dp[k] + moveCost[grid[i - 1, k], j] + grid[i, j]);
+                }
+
+                dp = newDp;
+            }
+
+            int minCost = int.MaxValue;
+            for (int j = 0; j < n; j++)
+                minCost = Math.Min(minCost, dp[j]);
+
+            return minCost;
+        }
+
+        public static int[] FallBalls(int[,] grid)
+        {
+            int N = grid.GetLength(0);
+            int M = grid.GetLength(1);
+            int[] result = new int[M];
+
+            for (int j = 0; j < M; ++j)
+            {
+                int col = j;
+                for (int i = 0; i < N; ++i)
+                {
+                    int nextCol = col + grid[i, col];
+
+                    if (nextCol < 0 || nextCol >= M || grid[i, col] != grid[i, nextCol])
+                    {
+                        col = -1;
+                        break;
+                    }
+                    col = nextCol;
+                }
+                result[j] = col;
+            }
+            return result;
         }
     }
 }

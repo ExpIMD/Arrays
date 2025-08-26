@@ -174,7 +174,8 @@
 
         public static IList<IList<string>> GroupAnagrams(string[] array)
         {
-            if (array == null) throw new ArgumentNullException(nameof(array));
+            if (array == null)
+                throw new ArgumentNullException(nameof(array));
 
             Dictionary<string, IList<string>> dict = new Dictionary<string, IList<string>>();
 
@@ -194,7 +195,8 @@
 
         public static int FindDuplicate(int[] array) // Floyd's algorithm
         {
-            if (array == null) throw new ArgumentNullException(nameof(array));
+            if (array == null)
+                throw new ArgumentNullException(nameof(array));
 
             int slow = array[0];
             int fast = array[0];
@@ -217,18 +219,23 @@
 
         public static int MaxCount(int[] banned, int n, int maxSum)
         {
+            if (banned == null)
+                throw new ArgumentNullException(nameof(banned));
+
             var bannedArray = new bool[n + 1];
-            foreach (var bannedValue in banned)
+            foreach (var x in banned)
             {
-                if (bannedValue > n) continue;
-                bannedArray[bannedValue] = true;
+                if (x > n)
+                    continue;
+                bannedArray[x] = true;
             }
             var i = 1;
             var sum = 0;
             var count = 0;
             while (i <= n)
             {
-                if (sum + i > maxSum) break;
+                if (sum + i > maxSum)
+                    break;
 
                 if (bannedArray[i])
                 {
@@ -246,6 +253,9 @@
 
         public static IList<IList<string>> SolveNQueens(int n)
         {
+            if (n < 0)
+                throw new ArgumentOutOfRangeException(nameof(n));
+
             var solutions = new List<IList<string>>();
             var board = new char[n][];
 
@@ -270,7 +280,7 @@
                     return;
                 }
 
-                for (int col = 0; col < n; col++)
+                for (int col = 0; col < n; ++col)
                 {
                     if (IsSafe(board, row, col, n))
                     {
@@ -283,14 +293,27 @@
 
             bool IsSafe(char[][] board, int row, int col, int n)
             {
-                for (int i = 0; i < row; i++)
-                    if (board[i][col] == 'Q') return false;
+                if (board == null)
+                    throw new ArgumentNullException(nameof(board));
+                if (row < 0)
+                    throw new ArgumentOutOfRangeException(nameof(row));
+                if (col < 0)
+                    throw new ArgumentOutOfRangeException(nameof(col));
+                if (n < 0)
+                    throw new ArgumentOutOfRangeException(nameof(n));
 
-                for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; i--, j--)
-                    if (board[i][j] == 'Q') return false;
 
-                for (int i = row - 1, j = col + 1; i >= 0 && j < n; i--, j++)
-                    if (board[i][j] == 'Q') return false;
+                for (int i = 0; i < row; ++i)
+                    if (board[i][col] == 'Q')
+                        return false;
+
+                for (int i = row - 1, j = col - 1; i >= 0 && j >= 0; --i, --j)
+                    if (board[i][j] == 'Q')
+                        return false;
+
+                for (int i = row - 1, j = col + 1; i >= 0 && j < n; --i, ++j)
+                    if (board[i][j] == 'Q')
+                        return false;
 
                 return true;
             }
@@ -298,11 +321,15 @@
 
         public static int TotalNQueens(int n)
         {
+            if (n < 0)
+                throw new ArgumentOutOfRangeException(nameof(n));
+
             return PlaceQueens(0, new bool[n], new bool[2 * n], new bool[2 * n]);
 
             int PlaceQueens(int row, bool[] cols, bool[] diag1, bool[] diag2)
             {
-                if (row == cols.Length) return 1;
+                if (row == cols.Length)
+                    return 1;
 
                 int count = 0;
                 for (int col = 0; col < cols.Length; col++)
@@ -325,7 +352,81 @@
             }
         }
 
+        public static long UniquePaths(int m, int n)
+        {
+            if (m < 0)
+                throw new ArgumentOutOfRangeException(nameof(m));
+            if (n < 0)
+                throw new ArgumentOutOfRangeException(nameof(n));
+            /*
+            long[,] dp = new long[m, n];
+
+            for (int i = 0; i < m; i++)
+                dp[i, 0] = 1;
+
+            for (int j = 0; j < n; j++)
+                dp[0, j] = 1;
+
+            for (int i = 1; i < m; i++)
+                for (int j = 1; j < n; j++)
+                    dp[i, j] = dp[i - 1, j] + dp[i, j - 1];
+
+            return dp[m - 1, n - 1];
+            */
+
+            long result = 1;
+            for (int i = 1; i < m; i++)
+            {
+                result *= n + i - 1;
+                result /= i;
+            }
+            return result;
+        }
+        
+
+        public static IList<int> FindDisappearedNumbers(int[] nums)
+        {
+            int N = nums.Length;
+            int current = 1;
+
+            bool[] map = new bool[N + 1];
+            IList<int> lst = new List<int>();
+
+            foreach (var x in nums)
+                map[x] = true;
+            
+            while(current <= N)
+            {
+                if (!map[current])
+                    lst.Add(current);
+                ++current;
+            }
+            return lst;
+        }
+
+        public static int MissingNumber(int[] array)
+        {
+            /*
+            int n = nums.Length;
+            int ans = 0;
+            for (int i = 1; i <= n; i++)
+            {
+                ans = ans ^ i;
+            }
+            for (int i = 0; i < n; i++)
+            {
+                ans = ans ^ nums[i];
+            }
+            return ans;
+            */
+
+            int N = array.Length;
+            int T = (N * (N + 1)) / 2;
+            return T - array.Aggregate((x,  y) => x + y);
 
 
+        }
+
+        
     }
 }
